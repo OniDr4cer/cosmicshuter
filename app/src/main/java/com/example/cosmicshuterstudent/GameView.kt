@@ -33,62 +33,53 @@ class GameView(context: Context, attrs: AttributeSet?) :
     private val bullets = mutableListOf<Bullet>()
 
     // ============================================================
-    // ПАРАМЕТРЫ ИГРЫ (МОЖНО МЕНЯТЬ)
+    // ПАРАМЕТРЫ ИГРЫ
     // ============================================================
 
     private var score = 0
+    private var lives = 3
     private var gameOver = false
     private var enemySpawnCounter = 0
-    private val ENEMY_SPAWN_DELAY = 30
+    private val ENEMY_SPAWN_DELAY = 18
 
     // ============================================================
-    // КИСТИ ДЛЯ РИСОВАНИЯ (РАСКОММЕНТИРОВАТЬ В ЗАДАНИИ 3)
+    // КИСТИ ДЛЯ РИСОВАНИЯ
     // ============================================================
 
-    /*
     private val playerPaint = Paint().apply {
         color = Color.BLUE
         style = Paint.Style.FILL
         isAntiAlias = true
     }
-    */
 
-    /*
     private val enemyPaint = Paint().apply {
         color = Color.RED
         style = Paint.Style.FILL
         isAntiAlias = true
     }
-    */
 
-    /*
     private val bulletPaint = Paint().apply {
         color = Color.YELLOW
         style = Paint.Style.FILL
         isAntiAlias = true
     }
-    */
 
-    /*
     private val textPaint = Paint().apply {
         color = Color.WHITE
-        textSize = 50f
+        textSize = 46f
         isAntiAlias = true
         typeface = Typeface.DEFAULT_BOLD
     }
-    */
 
-    /*
     private val gameOverPaint = Paint().apply {
         color = Color.RED
         textSize = 80f
         isAntiAlias = true
         typeface = Typeface.DEFAULT_BOLD
     }
-    */
 
     // ============================================================
-    // УПРАВЛЕНИЕ КАСАНИЯМИ (НЕ ТРОГАТЬ)
+    // УПРАВЛЕНИЕ КАСАНИЯМИ
     // ============================================================
 
     private var pointerId = -1
@@ -97,14 +88,14 @@ class GameView(context: Context, attrs: AttributeSet?) :
     private var touchY = 0f
 
     // ============================================================
-    // ПОТОК ДЛЯ ИГРОВОГО ЦИКЛА (РАСКОММЕНТИРОВАТЬ В ЗАДАНИИ 2)
+    // ПОТОК ДЛЯ ИГРОВОГО ЦИКЛА
     // ============================================================
 
-    // private var thread: Thread? = null
-    // private var isRunning = false
+    private var thread: Thread? = null
+    private var isRunning = false
 
     // ============================================================
-    // ИНИЦИАЛИЗАЦИЯ (РАСКОММЕНТИРОВАТЬ В ЗАДАНИИ 4)
+    // ИНИЦИАЛИЗАЦИЯ
     // ============================================================
 
     init {
@@ -127,33 +118,42 @@ class GameView(context: Context, attrs: AttributeSet?) :
     }
 
     // ============================================================
-    // МЕТОДЫ ЖИЗНЕННОГО ЦИКЛА (РАСКОММЕНТИРОВАТЬ В ЗАДАНИИ 5)
+    // МЕТОДЫ ЖИЗНЕННОГО ЦИКЛА
     // ============================================================
 
     private fun startGame() {
-        /*
         if (thread == null) {
             isRunning = true
             thread = Thread(this)
             thread?.start()
         }
-        */
     }
 
     private fun stopGame() {
-        /*
         isRunning = false
         thread?.join()
         thread = null
-        */
+    }
+
+    // п. 3: сброс состояния для рестарта
+    private fun restartGame() {
+        score = 0
+        lives = 3
+        enemySpawnCounter = 0
+        gameOver = false
+        enemies.clear()
+        bullets.clear()
+        if (width > 0 && height > 0) {
+            player.x = width / 2f
+            player.y = height - 200f
+        }
     }
 
     // ============================================================
-    // ИГРОВОЙ ЦИКЛ (РАСКОММЕНТИРОВАТЬ В ЗАДАНИЯХ 6-8)
+    // ИГРОВОЙ ЦИКЛ
     // ============================================================
 
     override fun run() {
-        /*
         while (isRunning) {
             update()
             draw()
@@ -163,11 +163,9 @@ class GameView(context: Context, attrs: AttributeSet?) :
                 e.printStackTrace()
             }
         }
-        */
     }
 
     private fun update() {
-        /*
         if (gameOver) return
 
         // Движение корабля
@@ -193,20 +191,23 @@ class GameView(context: Context, attrs: AttributeSet?) :
         // Пули
         val bulletsToRemove = mutableListOf<Bullet>()
         for (bullet in bullets) {
-            bullet.y -= 20f
+            bullet.y -= bullet.speed
             if (bullet.y < 0) {
                 bulletsToRemove.add(bullet)
             }
         }
         bullets.removeAll(bulletsToRemove)
 
-        // Враги
         val enemiesToRemove = mutableListOf<Enemy>()
         for (enemy in enemies) {
             enemy.y += enemy.speed
             if (enemy.y - enemy.size / 2 > height) {
                 enemiesToRemove.add(enemy)
-                gameOver = true
+                lives--
+                if (lives <= 0) {
+                    lives = 0
+                    gameOver = true
+                }
             }
         }
         enemies.removeAll(enemiesToRemove)
@@ -237,11 +238,9 @@ class GameView(context: Context, attrs: AttributeSet?) :
             spawnEnemy()
             enemySpawnCounter = 0
         }
-        */
     }
 
     private fun draw() {
-        /*
         val holder = holder ?: return
         val canvas = holder.lockCanvas() ?: return
 
@@ -275,32 +274,28 @@ class GameView(context: Context, attrs: AttributeSet?) :
         }
 
         // Интерфейс
-        canvas.drawText("Счёт: $score", 30f, 80f, textPaint)
+        canvas.drawText("Счёт: $score", 30f, 75f, textPaint)
+        canvas.drawText("Жизни: $lives", 30f, 135f, textPaint)
 
-        // Game Over
         if (gameOver) {
-            canvas.drawText("GAME OVER", width / 2f - 200f, height / 2f, gameOverPaint)
+            canvas.drawText("GAME OVER", width / 2f - 220f, height / 2f - 25f, gameOverPaint)
+            canvas.drawText("Нажмите для перезапуска", width / 2f - 250f, height / 2f + 50f, textPaint)
         }
 
         holder.unlockCanvasAndPost(canvas)
-        */
     }
 
     // ============================================================
-    // ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ (РАСКОММЕНТИРОВАТЬ В ЗАДАНИИ 9)
+    // ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ
     // ============================================================
 
-    /*
     private fun spawnEnemy() {
         val x = Random.nextFloat() * (width - 100f) + 50f
         val y = -50f
         val size = 60f
-        val speed = Random.nextFloat() * 5f + 3f
-        enemies.add(Enemy(x, y, size, speed))
+        enemies.add(Enemy(x, y, size))
     }
-    */
 
-    /*
     private fun vibrate() {
         val vibrator = ContextCompat.getSystemService(context, Vibrator::class.java)
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -309,27 +304,27 @@ class GameView(context: Context, attrs: AttributeSet?) :
             vibrator?.vibrate(50)
         }
     }
-    */
 
-    /*
     private fun shoot() {
         if (!gameOver) {
             bullets.add(Bullet(player.x, player.y))
         }
     }
-    */
 
     // ============================================================
-    // ОБРАБОТКА КАСАНИЙ (РАСКОММЕНТИРОВАТЬ В ЗАДАНИИ 10)
+    // ОБРАБОТКА КАСАНИЙ
     // ============================================================
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        /*
         val action = event.actionMasked
         val index = event.actionIndex
 
         when (action) {
             MotionEvent.ACTION_DOWN -> {
+                if (gameOver) {
+                    restartGame()
+                    return true
+                }
                 pointerId = event.getPointerId(index)
                 touchX = event.getX(index)
                 touchY = event.getY(index)
@@ -364,7 +359,5 @@ class GameView(context: Context, attrs: AttributeSet?) :
         }
 
         return true
-        */
-        return false
     }
 }
